@@ -1,0 +1,16 @@
+name: Paper 26.3 Plugin Derle
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - run: mvn package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 3x3x3-Mine
+          path: target/*.jar
