@@ -2,7 +2,7 @@
          xsi:schemaLocation="http://apache.org http://apache.org">
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.benim</groupId>
-    <artifactId>3x3x3 Mine</artifactId>
+    <artifactId>Mine3x3x3</artifactId>
     <version>1.0</version>
     <properties>
         <maven.compiler.source>25</maven.compiler.source>
