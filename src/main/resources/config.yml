@@ -1,0 +1,10 @@
+# true: sohbetteki tüm mesajlar engellenir
+lock-chat: true
+
+blocked-commands:
+  - tellraw
+  - say
+
+blocked-words:
+  - "mcserverhost.com"
+  - "free minecraft hosting"
