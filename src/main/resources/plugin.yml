@@ -2,3 +2,8 @@ name: 3x3x3-Mine
 version: 1.0
 main: com.benim.Mine3x3x3
 api-version: '26.3'
+commands:
+  echant:
+    description: Elindeki kazmaya 3x3x3 büyüsü basar.
+    usage: /echant 3x3x3
+    permission: op
