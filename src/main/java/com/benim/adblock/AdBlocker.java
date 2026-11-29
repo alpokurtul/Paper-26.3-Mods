@@ -1,4 +1,4 @@
-package com.benim.adblock;
+package com.benim;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.event.EventHandler;
@@ -10,19 +10,16 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.List;
 import java.util.Locale;
 
-public class AdBlocker extends JavaPlugin implements Listener {
+public class AdBlocker implements Listener {
 
-    private List<String> blockedCommands;
-    private List<String> blockedWords;
-    private boolean lockChat;
+    private final List<String> blockedCommands;
+    private final List<String> blockedWords;
+    private final boolean lockChat;
 
-    @Override
-    public void onEnable() {
-        saveDefaultConfig();
-        blockedCommands = getConfig().getStringList("blocked-commands");
-        blockedWords = getConfig().getStringList("blocked-words");
-        lockChat = getConfig().getBoolean("lock-chat", false);
-        getServer().getPluginManager().registerEvents(this, this);
+    public AdBlocker(JavaPlugin plugin) {
+        blockedCommands = plugin.getConfig().getStringList("blocked-commands");
+        blockedWords = plugin.getConfig().getStringList("blocked-words");
+        lockChat = plugin.getConfig().getBoolean("lock-chat", false);
     }
 
     @EventHandler
