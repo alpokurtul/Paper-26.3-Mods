@@ -1,6 +1,3 @@
-# true: sohbetteki tüm mesajlar engellenir
-lock-chat: true
-
 blocked-commands:
   - tellraw
   - say
