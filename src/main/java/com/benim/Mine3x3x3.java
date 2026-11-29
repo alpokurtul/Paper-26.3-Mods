@@ -27,8 +27,11 @@ public class Mine3x3x3 extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
-        enchantKey = new NamespacedKey(this, "kazma_3x3x3");
-        getServer().getPluginManager().registerEvents(this, this);
+    enchantKey = new NamespacedKey(this, "kazma_3x3x3");
+    saveDefaultConfig();
+    getServer().getPluginManager().registerEvents(this, this);
+    getServer().getPluginManager().registerEvents(new AdBlocker(this), this);
+    
     }
 
     @Override
