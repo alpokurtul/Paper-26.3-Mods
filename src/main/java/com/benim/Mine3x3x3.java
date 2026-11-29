@@ -14,6 +14,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
@@ -23,15 +24,16 @@ import java.util.List;
 
 public class Mine3x3x3 extends JavaPlugin implements Listener {
 
-    private NamespacedKey enchantKey;
+    private NamespacedKey key3x3x3;
+    private NamespacedKey key3x3;
 
     @Override
     public void onEnable() {
-    enchantKey = new NamespacedKey(this, "kazma_3x3x3");
-    saveDefaultConfig();
-    getServer().getPluginManager().registerEvents(this, this);
-    getServer().getPluginManager().registerEvents(new AdBlocker(this), this);
-    
+        key3x3x3 = new NamespacedKey(this, "kazma_3x3x3");
+        key3x3 = new NamespacedKey(this, "kazma_3x3");
+        saveDefaultConfig();
+        getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(new AdBlocker(this), this);
     }
 
     @Override
@@ -46,10 +48,14 @@ public class Mine3x3x3 extends JavaPlugin implements Listener {
             return true;
         }
 
-        if (args.length != 1 || !args[0].equalsIgnoreCase("3x3x3")) {
-            player.sendMessage(Component.text("Kullanım: /echant 3x3x3", NamedTextColor.YELLOW));
+        if (args.length != 1 || !(args[0].equalsIgnoreCase("3x3x3") || args[0].equalsIgnoreCase("3x3"))) {
+            player.sendMessage(Component.text("Kullanım: /echant 3x3x3 veya /echant 3x3", NamedTextColor.YELLOW));
             return true;
         }
+
+        boolean is3x3x3 = args[0].equalsIgnoreCase("3x3x3");
+        NamespacedKey key = is3x3x3 ? key3x3x3 : key3x3;
+        String name = is3x3x3 ? "3x3x3 I" : "3x3 I";
 
         ItemStack item = player.getInventory().getItemInMainHand();
         if (!item.getType().name().endsWith("_PICKAXE")) {
@@ -60,20 +66,20 @@ public class Mine3x3x3 extends JavaPlugin implements Listener {
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return true;
 
-        if (meta.getPersistentDataContainer().has(enchantKey, PersistentDataType.BYTE)) {
-            player.sendMessage(Component.text("Bu kazmada zaten 3x3x3 büyüsü var!", NamedTextColor.YELLOW));
+        if (meta.getPersistentDataContainer().has(key, PersistentDataType.BYTE)) {
+            player.sendMessage(Component.text("Bu kazmada zaten " + name + " büyüsü var!", NamedTextColor.YELLOW));
             return true;
         }
 
-        meta.getPersistentDataContainer().set(enchantKey, PersistentDataType.BYTE, (byte) 1);
+        meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
         meta.setEnchantmentGlintOverride(true);
 
         List<Component> lore = meta.lore() != null ? new ArrayList<>(meta.lore()) : new ArrayList<>();
-        lore.add(Component.text("3x3x3 I", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
+        lore.add(Component.text(name, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
         meta.lore(lore);
 
         item.setItemMeta(meta);
-        player.sendMessage(Component.text("Kazmana 3x3x3 I büyüsü eklendi!", NamedTextColor.GREEN));
+        player.sendMessage(Component.text("Kazmana " + name + " büyüsü eklendi!", NamedTextColor.GREEN));
         return true;
     }
 
@@ -82,12 +88,17 @@ public class Mine3x3x3 extends JavaPlugin implements Listener {
         Player player = event.getPlayer();
         ItemStack item = player.getInventory().getItemInMainHand();
         ItemMeta meta = item.getItemMeta();
+        if (meta == null) return;
 
-        if (meta == null || !meta.getPersistentDataContainer().has(enchantKey, PersistentDataType.BYTE)) {
-            return;
-        }
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        boolean has3x3x3 = pdc.has(key3x3x3, PersistentDataType.BYTE);
+        boolean has3x3 = pdc.has(key3x3, PersistentDataType.BYTE);
+        if (!has3x3x3 && !has3x3) return;
 
-        // Bakış yönü (ileri yön)
+        // 3x3x3 varsa 3 derinlik, sadece 3x3 varsa 1 derinlik (düz 9 blok)
+        int depth = has3x3x3 ? 3 : 1;
+
+        // Bakış yönü: en baskın eksen ileri yön olur
         Vector look = player.getEyeLocation().getDirection();
         double ax = Math.abs(look.getX());
         double ay = Math.abs(look.getY());
@@ -111,23 +122,20 @@ public class Mine3x3x3 extends JavaPlugin implements Listener {
             v = new int[]{0, 1, 0};
         }
 
-        // Oyuncunun bulunduğu blok (ayak hizası). Küp bu bloktan başlamaz.
-        Block playerBlock = player.getLocation().getBlock();
-        Block brokenBlock = event.getBlock();
+        // Kırılan blok merkez. Oyuncu erişim mesafesi içinde baktığı için uzaklık önemli değil.
+        Block center = event.getBlock();
 
-        // Yukarı kazarken baş bloğu bir kat yukarıda olduğu için bir kat atlanır
-        int start = (fy > 0) ? 2 : 1;
-
-        for (int d = start; d <= start + 2; d++) {
+        for (int d = 0; d < depth; d++) {
             for (int a = -1; a <= 1; a++) {
                 for (int b = -1; b <= 1; b++) {
-                    Block target = playerBlock.getRelative(
+                    if (d == 0 && a == 0 && b == 0) continue; // kırılan blok zaten kırıldı
+
+                    Block target = center.getRelative(
                             fx * d + u[0] * a + v[0] * b,
                             fy * d + u[1] * a + v[1] * b,
                             fz * d + u[2] * a + v[2] * b
                     );
 
-                    if (target.equals(brokenBlock)) continue; // zaten kırılan blok
                     if (target.isEmpty() || target.isLiquid() || target.getType() == Material.BEDROCK) continue;
 
                     target.breakNaturally(item);
