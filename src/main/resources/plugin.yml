@@ -1,0 +1,4 @@
+name: 3x3x3-Mine
+version: 1.0
+main: com.benim.Mine3x3x3
+api-version: '26.3'
