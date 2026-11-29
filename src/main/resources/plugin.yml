@@ -4,6 +4,6 @@ main: com.benim.Mine3x3x3
 api-version: '26.3'
 commands:
   echant:
-    description: Elindeki kazmaya 3x3x3 büyüsü basar.
-    usage: /echant 3x3x3
+    description: Elindeki kazmaya 3x3x3 veya 3x3 büyüsü basar.
+    usage: /echant 3x3x3 veya /echant 3x3
     permission: op
