@@ -18,6 +18,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
+import com.benim.antixray.AntiXrayReveal;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,7 @@ public class Mine3x3x3 extends JavaPlugin implements Listener {
 
     private NamespacedKey key3x3x3;
     private NamespacedKey key3x3;
+    private AntiXrayReveal antiXrayReveal;
 
     @Override
     public void onEnable() {
@@ -34,6 +36,13 @@ public class Mine3x3x3 extends JavaPlugin implements Listener {
         saveDefaultConfig();
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new AdBlocker(this), this);
+        antiXrayReveal = new AntiXrayReveal(this);
+        antiXrayReveal.start();
+    }
+
+    @Override
+    public void onDisable() {
+        if (antiXrayReveal != null) antiXrayReveal.stop();
     }
 
     @Override
