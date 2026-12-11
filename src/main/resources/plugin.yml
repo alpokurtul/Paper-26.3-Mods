@@ -7,3 +7,7 @@ commands:
     description: Elindeki kazmaya 3x3x3 veya 3x3 büyüsü basar.
     usage: /echant 3x3x3 veya /echant 3x3
     permission: op
+permissions:
+  antixray.bypass:
+    description: Anti-xray gizlemesinden etkilenmez.
+    default: op

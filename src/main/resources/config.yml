@@ -5,3 +5,32 @@ blocked-commands:
 blocked-words:
   - "mcserverhost.com"
   - "free minecraft hosting"
+
+antixray:
+  enabled: true
+  # Oyuncu bu yarıçapın (blok) içine girince gizli cevher açılır
+  reveal-radius: 5
+  # Kaç tickte bir kontrol yapılacak (20 tick = 1 saniye)
+  check-interval-ticks: 10
+  # Boş bırakılırsa tüm dünyalarda çalışır
+  worlds: []
+  ores:
+    - COAL_ORE
+    - DEEPSLATE_COAL_ORE
+    - IRON_ORE
+    - DEEPSLATE_IRON_ORE
+    - COPPER_ORE
+    - DEEPSLATE_COPPER_ORE
+    - GOLD_ORE
+    - DEEPSLATE_GOLD_ORE
+    - REDSTONE_ORE
+    - DEEPSLATE_REDSTONE_ORE
+    - LAPIS_ORE
+    - DEEPSLATE_LAPIS_ORE
+    - DIAMOND_ORE
+    - DEEPSLATE_DIAMOND_ORE
+    - EMERALD_ORE
+    - DEEPSLATE_EMERALD_ORE
+    - NETHER_GOLD_ORE
+    - NETHER_QUARTZ_ORE
+    - ANCIENT_DEBRIS
